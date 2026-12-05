@@ -16,9 +16,11 @@ span, button, p, h1, h2, label { white-space: nowrap; }
 #topbar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: 32px; }
 #content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #tabPanels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.tab-panel { flex: 1; min-height: 0; overflow: auto; }
+.tab-panel { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+/* Rotated thumb keys poke a few pixels past the board's box, which is enough to summon scrollbars. */
+#panel-layout { overflow: hidden; }
 .tab-panel[hidden] { display: none !important; }
-#settingsView { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+#settingsView { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .placeholder { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--muted); }
 
 .band {
