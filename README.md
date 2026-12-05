@@ -84,4 +84,4 @@ test/                 テスト
 
 ## ライセンス
 
-MIT（予定）
+MIT ライセンスです。全文は [LICENSE](LICENSE) にあります。
