@@ -20,11 +20,9 @@ function buildKeys(): KeyPos[] {
         x = right ? RCOL_X[c] : c;
         y = LCOL_Y[c] + rr;
       }
-      out.push({ r, c, x, y, rot, thumb, enc: false });
+      out.push({ r, c, x, y, rot, thumb });
     }
   }
-  out.push({ r: 2, c: 6, x: 6.0, y: 2.0, rot: 0, thumb: false, enc: true });
-  out.push({ r: 5, c: 6, x: 7.5, y: 2.0, rot: 0, thumb: false, enc: true });
   return out;
 }
 
@@ -36,7 +34,7 @@ export const cornix: BoardDef = {
   cols: 7,
   keys: buildKeys(),
   encoders: [
-    { x: 6.0, y: 0.7, matrix: { r: 2, c: 6 } },
-    { x: 7.27, y: 0.7, matrix: { r: 5, c: 6 } },
+    { x: 6.0, y: 30 / 56, w: 66 / 56, h: 152 / 56, matrix: { r: 2, c: 6 } },
+    { x: 7.25, y: 30 / 56, w: 66 / 56, h: 152 / 56, matrix: { r: 5, c: 6 } },
   ],
 };

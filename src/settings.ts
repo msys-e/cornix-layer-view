@@ -2,9 +2,12 @@ import { DEFAULT_TAP_HOLD_MS } from './keymap/tracker';
 
 export type SymbolLayoutSetting = 'jis' | 'us';
 export type OsLabelsSetting = 'auto' | 'win' | 'mac';
+export const THEME_IDS = ['black', 'silver', 'orange', 'white', 'red', 'purple'] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
 
 export interface Settings {
   version: 1;
+  theme: ThemeId;
   symbolLayout: SymbolLayoutSetting;
   osLabels: OsLabelsSetting;
   swapCtrlCmdOnMac: boolean;
@@ -20,6 +23,7 @@ export const WINDOW_SIZE_RANGE = { min: 200, max: 4000 } as const;
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   version: 1,
+  theme: 'black',
   symbolLayout: 'jis',
   osLabels: 'auto',
   swapCtrlCmdOnMac: false,
@@ -58,6 +62,7 @@ export function parseSettings(input: unknown): Settings {
   const { min, max } = WINDOW_SIZE_RANGE;
   return {
     version: 1,
+    theme: pick(input.theme, THEME_IDS, d.theme),
     symbolLayout: pick(input.symbolLayout, ['jis', 'us'], d.symbolLayout),
     osLabels: pick(input.osLabels, ['auto', 'win', 'mac'], d.osLabels),
     swapCtrlCmdOnMac: typeof input.swapCtrlCmdOnMac === 'boolean' ? input.swapCtrlCmdOnMac : d.swapCtrlCmdOnMac,

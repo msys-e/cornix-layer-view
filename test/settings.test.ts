@@ -13,7 +13,7 @@ class MemStorage {
 describe('settings', () => {
   it('既定値', () => {
     expect(parseSettings(undefined)).toEqual({
-      version: 1, symbolLayout: 'jis', osLabels: 'auto', swapCtrlCmdOnMac: false,
+      version: 1, theme: 'black', symbolLayout: 'jis', osLabels: 'auto', swapCtrlCmdOnMac: false,
       kanaLegends: true, tapHoldMs: 250, windowSize: { w: 872, h: 495 },
     });
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
@@ -48,10 +48,18 @@ describe('settings', () => {
 
   it('有効な値は保たれる', () => {
     const v = {
-      version: 1, symbolLayout: 'us', osLabels: 'mac', swapCtrlCmdOnMac: true,
+      version: 1, theme: 'purple', symbolLayout: 'us', osLabels: 'mac', swapCtrlCmdOnMac: true,
       kanaLegends: false, tapHoldMs: 180, windowSize: { w: 900, h: 500 },
     };
     expect(parseSettings(v)).toEqual(v);
+  });
+
+  it('配色は既定が black で、未知の値は black に戻る', () => {
+    expect(defaultSettings().theme).toBe('black');
+    expect(parseSettings({ theme: 'red' }).theme).toBe('red');
+    expect(parseSettings({ theme: 'pink' }).theme).toBe('black');
+    expect(parseSettings({ theme: 3 }).theme).toBe('black');
+    expect(parseSettings({}).theme).toBe('black');
   });
 
   it('export → import の往復', () => {

@@ -10,6 +10,7 @@ import {
 } from '../keymap/tracker';
 import type { Settings } from '../settings';
 import type { WindowOwner } from './owner';
+import type { Phase } from './phase';
 
 export const MIN_POLL_INTERVAL_MS = 15;
 export const UNLOCK_RECHECK_MS = 5000;
@@ -30,7 +31,7 @@ export function createViewState(): ViewState {
 }
 
 export interface SessionUi {
-  setStatus(msg: string, isErr?: boolean): void;
+  setPhase(phase: Phase, detail?: string): void;
   showUnlock(on: boolean, pct?: number, text?: string): void;
   changed(): void;
 }
@@ -59,7 +60,7 @@ export async function ensureUnlocked(link: Link, alive: () => boolean, d: Sessio
   }
   state.unlockKeys = new Set(st.keys.map(([r, c]) => r + ',' + c));
   ui.showUnlock(true, 0, '');
-  ui.setStatus('解錠待ち: 青く点滅しているキーを長押ししてください');
+  ui.setPhase('unlock');
   ui.changed();
   if (!st.inProgress) await startUnlock(link);
   let max = 0;
@@ -79,11 +80,11 @@ export async function ensureUnlocked(link: Link, alive: () => boolean, d: Sessio
 
 export async function runSession(link: Link, alive: () => boolean, d: SessionDeps): Promise<void> {
   const { state, ui, board } = d;
-  ui.setStatus('キーマップを読み込み中');
+  ui.setPhase('loading');
   await link.drain(400);
   await hello(link);
-  const km = await readKeymap(link, board, (a, b) => ui.setStatus(`キーマップを読み込み中 ${Math.round((a / b) * 100)}%`));
-  ui.setStatus('エンコーダー割り当てを読み込み中');
+  const km = await readKeymap(link, board, (a, b) => ui.setPhase('loading', `${Math.round((a / b) * 100)}%`));
+  ui.setPhase('loading');
   const enc = await readEncoders(link, km.length, board);
   let tapHoldMs = d.getSettings().tapHoldMs;
   let tracker: Tracker = createTracker(km, { tapHoldMs });
@@ -94,7 +95,7 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
   state.ime = null;
   ui.changed();
   await ensureUnlocked(link, alive, d);
-  ui.setStatus('接続中');
+  ui.setPhase('connected');
   let lastCheck = performance.now();
   while (alive()) {
     const started = performance.now();
@@ -112,15 +113,14 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
     if (performance.now() - lastCheck > UNLOCK_RECHECK_MS) {
       lastCheck = performance.now();
       const u = await readUnlock(link);
-      if (!u.unlocked) { await ensureUnlocked(link, alive, d); ui.setStatus('接続中'); }
+      if (!u.unlocked) { await ensureUnlocked(link, alive, d); ui.setPhase('connected'); }
     }
     const rest = MIN_POLL_INTERVAL_MS - (performance.now() - started);
     if (rest > 0) await sleep(rest);
   }
 }
 
-export const SUPERSEDED_MESSAGE =
-  '別の窓が接続したため、この窓は停止しました。この窓で使うときは「接続」を押してください';
+export const SUPERSEDED_MESSAGE = '別の窓が接続したため、この窓は停止しました';
 
 export class Connection {
   private currentLink: Link | null = null;
@@ -140,13 +140,13 @@ export class Connection {
     for (;;) {
       if (this.owner.superseded) {
         this.running = false;
-        ui.setStatus(SUPERSEDED_MESSAGE, true);
+        ui.setPhase('stopped', SUPERSEDED_MESSAGE);
         return;
       }
       try {
         const dev = (await navigator.hid.getDevices()).find((x) => isTargetDevice(x, board));
         if (!dev) {
-          ui.setStatus('キーボードが見つかりません。接続ボタンで許可するか、電源・接続を確認してください', true);
+          ui.setPhase('reconnecting', 'キーボードが見つかりません。電源と接続を確認してください');
           await sleep(RECONNECT_MS);
           continue;
         }
@@ -163,7 +163,7 @@ export class Connection {
         }
       } catch (e) {
         if (!this.owner.superseded) {
-          ui.setStatus(`切断または通信失敗: ${(e as Error).message}。再接続を試みます`, true);
+          ui.setPhase('reconnecting', `通信失敗: ${(e as Error).message}`);
         }
       }
       if (!this.owner.superseded) await sleep(RECONNECT_MS);

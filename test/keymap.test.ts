@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  decodeKey, nameToCode as code, type DecodeOptions,
+  decodeKey, decodeKeyParts, nameToCode as code, type DecodeOptions,
 } from '../src/keymap/keycodes';
 import {
   createTracker, imeAfterRelease, isShiftHeld, resolveKey, type HeldKey, type Pos,
@@ -238,5 +238,26 @@ describe('imeAfterRelease', () => {
     const k = held(kana, 0);
     expect(imeAfterRelease([k], [k], 100, null, 250)).toBe(null);
     expect(imeAfterRelease([held(code('KC_A'), 0)], [], 100, 'kana', 250)).toBe('kana');
+  });
+});
+
+describe('decodeKeyParts', () => {
+  const parts = (c: number, o: Partial<DecodeOptions> = {}) => decodeKeyParts(c, opts(o));
+  it('修飾キーとキーを分ける', () => {
+    expect(parts(code('C_S(KC_UP)'))).toEqual({ mods: 'Ctrl+Shift', key: '↑' });
+    expect(parts(code('LCTL(KC_PGUP)'))).toEqual({ mods: 'Ctrl', key: 'PgUp' });
+    expect(parts(code('C_S(KC_UP)'), { os: 'mac' })).toEqual({ mods: '⌃⇧', key: '↑' });
+    expect(parts(code('C_S(KC_UP)'), { os: 'mac', swapCtrlCmd: true })).toEqual({ mods: '⌘⇧', key: '↑' });
+  });
+  it('修飾なしのキーと Shift+記号', () => {
+    expect(parts(code('KC_VOLU'))).toEqual({ mods: '', key: 'Vol+' });
+    expect(parts(code('KC_WH_D'))).toEqual({ mods: '', key: 'Wh↓' });
+    expect(parts(code('LSFT(KC_2)'))).toEqual({ mods: '', key: '"' });
+    expect(parts(code('KC_TRNS'))).toEqual({ mods: '', key: '' });
+  });
+  it('decodeKey の表示と結合した結果が一致する', () => {
+    const c = code('C_S(KC_UP)');
+    const p = parts(c);
+    expect(`${p.mods}+${p.key}`).toBe(decodeKey(c, opts()).main);
   });
 });

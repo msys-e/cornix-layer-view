@@ -170,6 +170,23 @@ export function decodeKey(code: number, o: DecodeOptions): KeyView {
   return sized(hex(code), '', '');
 }
 
+export interface KeyParts {
+  mods: string;
+  key: string;
+}
+
+export function decodeKeyParts(code: number, o: DecodeOptions): KeyParts {
+  if (code >= 0x100 && code < 0x2000) {
+    const mods = (code >> 8) & 0xF;
+    const kc = code & 0xFF;
+    const e = TABLES[o.symbolLayout].get(kc);
+    if (mods && !(mods === 2 && e && e.shift)) {
+      return { mods: modText(mods, o), key: baseLabel(TABLES[o.symbolLayout], kc) };
+    }
+  }
+  return { mods: '', key: decodeKey(code, o).main };
+}
+
 export function nameToCode(s: string | number): number {
   if (s === -1 || s === '-1' || s === 'KC_NO') return 0;
   if (s === 'KC_TRNS') return 1;

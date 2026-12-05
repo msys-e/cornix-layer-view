@@ -12,12 +12,13 @@ export interface KeyPos {
   y: number;
   rot: number;
   thumb: boolean;
-  enc: boolean;
 }
 
 export interface EncoderPos {
   x: number;
   y: number;
+  w: number;
+  h: number;
   matrix: { r: number; c: number };
 }
 

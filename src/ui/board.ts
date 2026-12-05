@@ -1,8 +1,12 @@
 import type { BoardDef } from '../boards/types';
-import { decodeKey, type KeyView } from '../keymap/keycodes';
+import { decodeKey, decodeKeyParts, type KeyView } from '../keymap/keycodes';
 import type { OsKind, SymbolLayout } from '../keymap/keycodes';
 import { isShiftHeld, resolveEncoder, resolveKey } from '../keymap/tracker';
 import type { ViewState } from '../app/session';
+import { glyphOffsetEm } from './glyph';
+import { ICONS, svgIcon } from './icons';
+import { createNoticeView, type NoticeSpec } from './notice';
+import type { TabRenderContext, TabView } from './tabs';
 
 export interface RenderOptions {
   os: OsKind;
@@ -14,105 +18,176 @@ export interface RenderOptions {
 
 interface Rec { el: HTMLElement; sig: string }
 
-export interface BoardView {
-  readonly el: HTMLElement;
+export interface BoardView extends TabView {
   readonly keyEls: ReadonlyMap<string, HTMLElement>;
-  render(state: ViewState, o: RenderOptions): void;
+  setNotice(spec: NoticeSpec | null, pct: number, opacity: number): void;
 }
 
-export function layerBadgeText(layer: number, layerCount: number | null, ime: 'kana' | 'eisu' | null): string {
-  if (layerCount === null) return 'キーマップ未取得';
-  const tail = ime === 'kana' ? '  /  かな' : ime === 'eisu' ? '  /  英数' : '';
-  return `L${layer}  /  全${layerCount}レイヤー${tail}`;
+export function layerName(layer: number): string {
+  return `L${layer}`;
 }
 
-export function createBoardView(parent: HTMLElement, board: BoardDef): BoardView {
+export function keySizeClass(main: string): string {
+  const n = [...main].length;
+  return n > 4 ? ' xs' : n > 2 ? ' sm' : '';
+}
+
+const u = (n: number): string => `calc(var(--u) * ${n})`;
+
+function span(cls: string): HTMLSpanElement {
+  const s = document.createElement('span');
+  s.className = cls;
+  return s;
+}
+
+function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+interface EncoderEls {
+  card: HTMLElement;
+  knob: HTMLElement;
+  knobText: HTMLElement;
+  ccw: HTMLElement;
+  cw: HTMLElement;
+  ccwMods: HTMLElement;
+  ccwKey: HTMLElement;
+  cwMods: HTMLElement;
+  cwKey: HTMLElement;
+}
+
+function createEncoderCard(): EncoderEls {
+  const card = document.createElement('div');
+  card.className = 'enc';
+  const ccw = document.createElement('div');
+  ccw.className = 'enc-turn';
+  const ccwMods = span('enc-mods');
+  const ccwKey = span('enc-key');
+  const left = svgIcon(ICONS.turnLeft, 11, 2.4);
+  left.setAttribute('role', 'img');
+  left.setAttribute('aria-label', '左に回す');
+  ccw.append(left, ccwMods, ccwKey);
+  const knob = document.createElement('div');
+  knob.className = 'knob';
+  const tick = span('knob-tick');
+  tick.setAttribute('aria-hidden', 'true');
+  const knobText = span('knob-text');
+  knob.append(tick, knobText);
+  const cw = document.createElement('div');
+  cw.className = 'enc-turn';
+  const cwMods = span('enc-mods');
+  const cwKey = span('enc-key');
+  const right = svgIcon(ICONS.turnRight, 11, 2.4);
+  right.setAttribute('role', 'img');
+  right.setAttribute('aria-label', '右に回す');
+  cw.append(cwKey, cwMods, right);
+  card.append(ccw, knob, cw);
+  return { card, knob, knobText, ccw, cw, ccwMods, ccwKey, cwMods, cwKey };
+}
+
+export function createBoardView(board: BoardDef, onConnect: () => void): BoardView {
   const stage = document.createElement('div');
   stage.id = 'stage';
-  const badge = document.createElement('div');
-  badge.id = 'layerBadge';
+  const pipChip = span('pip-chip');
+  const wrap = document.createElement('div');
+  wrap.id = 'boardWrap';
   const area = document.createElement('div');
   area.id = 'board';
-  stage.append(badge, area);
-  parent.append(stage);
+  const notice = createNoticeView(onConnect);
+  wrap.append(area, notice.el);
+  stage.append(pipChip, wrap);
 
   const keys = new Map<string, Rec>();
-  const encs: Rec[] = [];
-  const u = (n: number) => `calc(var(--u) * ${n})`;
+  const encs: EncoderEls[] = [];
 
   for (const p of board.keys) {
     const el = document.createElement('div');
-    el.className = 'k trns' + (p.thumb ? ' thumb' : '') + (p.enc ? ' enc' : '');
+    el.className = 'k' + (p.thumb ? ' thumb' : '');
     el.style.left = u(p.x);
     el.style.top = u(p.y);
     if (p.rot) el.style.transform = `rotate(${p.rot}deg)`;
     area.append(el);
     keys.set(p.r + ',' + p.c, { el, sig: '' });
   }
+  const keyEls = new Map<string, HTMLElement>([...keys].map(([k, r]) => [k, r.el]));
   for (const p of board.encoders) {
-    const el = document.createElement('div');
-    el.className = 'e';
-    el.style.left = u(p.x);
-    el.style.top = u(p.y);
-    area.append(el);
-    encs.push({ el, sig: '' });
+    const e = createEncoderCard();
+    e.card.style.left = u(p.x);
+    e.card.style.top = u(p.y);
+    e.card.style.width = u(p.w);
+    e.card.style.height = u(p.h);
+    area.append(e.card);
+    encs.push(e);
+    keyEls.set(p.matrix.r + ',' + p.matrix.c, e.knob);
   }
 
-  function fillKey(rec: Rec, d: KeyView, extraCls: string): void {
-    const cls = 'k ' + d.cls + extraCls;
+  function fillKey(rec: Rec, d: KeyView, extra: string): void {
+    const cls = 'k ' + d.cls + keySizeClass(d.main) + extra;
     const sig = cls + '|' + d.main + '|' + d.sub;
     if (rec.sig === sig) return;
     rec.sig = sig;
     rec.el.className = cls;
     rec.el.replaceChildren();
     const m = document.createElement('span');
+    m.className = 'k-main';
     m.textContent = d.main;
+    const dy = glyphOffsetEm(d.main);
+    if (dy) m.style.transform = `translateY(${dy}em)`;
     rec.el.append(m);
     if (d.sub) {
-      const s = document.createElement('small');
+      const s = document.createElement('span');
+      s.className = 'k-sub';
       s.textContent = d.sub;
       rec.el.append(s);
     }
   }
 
-  function render(state: ViewState, o: RenderOptions): void {
+  function render({ state, opts: o }: TabRenderContext): void {
     const km = state.km;
     const layer = state.layer;
-    badge.textContent = layerBadgeText(layer, km ? km.length : null, state.ime);
+    setText(pipChip, layerName(layer));
     const held = new Set(state.held.map((h) => h.r + ',' + h.c));
     const shifted = isShiftHeld(state.held, performance.now(), o.tapHoldMs);
     const base = { os: o.os, swapCtrlCmd: o.swapCtrlCmd, symbolLayout: o.symbolLayout };
     for (const p of board.keys) {
       const key = p.r + ',' + p.c;
       const rec = keys.get(key)!;
-      const extra = (p.thumb ? ' thumb' : '') + (p.enc ? ' enc' : '')
-        + (held.has(key) ? ' on' : '') + (state.unlockKeys.has(key) ? ' unl' : '');
+      const extra = (p.thumb ? ' thumb' : '') + (held.has(key) ? ' on' : '') + (state.unlockKeys.has(key) ? ' unl' : '');
       if (!km) { fillKey(rec, { main: '', sub: '', cls: 'trns' }, extra); continue; }
       const res = resolveKey(km, layer, p.r, p.c);
       const d = decodeKey(res.code, { ...base, shifted, kana: o.kanaLegends && state.ime === 'kana' });
       fillKey(rec, d, extra + (res.layer !== layer && res.code !== 0 ? ' fall' : ''));
     }
-    encs.forEach((rec, i) => {
-      if (!state.enc) { rec.el.textContent = ''; rec.sig = ''; return; }
-      const res = resolveEncoder(state.enc, layer, i);
-      const a = decodeKey(res.ccw, base).main || '-';
-      const b = decodeKey(res.cw, base).main || '-';
-      const sig = a + '|' + b + '|' + res.fall;
-      if (rec.sig === sig) return;
-      rec.sig = sig;
-      rec.el.className = 'e' + (res.fall ? ' fall' : '');
-      rec.el.replaceChildren();
-      for (const t of ['↺ ' + a, '↻ ' + b]) {
-        const s = document.createElement('span');
-        s.textContent = t;
-        rec.el.append(s);
+    board.encoders.forEach((p, i) => {
+      const e = encs[i];
+      const key = p.matrix.r + ',' + p.matrix.c;
+      e.knob.classList.toggle('on', held.has(key));
+      if (!state.enc || !km) {
+        for (const t of [e.ccwMods, e.ccwKey, e.cwMods, e.cwKey, e.knobText]) setText(t, '');
+        return;
       }
+      const res = resolveEncoder(state.enc, layer, i);
+      const a = decodeKeyParts(res.ccw, base);
+      const b = decodeKeyParts(res.cw, base);
+      setText(e.ccwMods, a.mods);
+      setText(e.ccwKey, a.key || '-');
+      setText(e.cwMods, b.mods);
+      setText(e.cwKey, b.key || '-');
+      e.ccw.classList.toggle('fall', res.fall);
+      e.cw.classList.toggle('fall', res.fall);
+      const push = resolveKey(km, layer, p.matrix.r, p.matrix.c);
+      setText(e.knobText, decodeKey(push.code, base).main);
+      e.knob.classList.toggle('fall', push.layer !== layer && push.code !== 0);
     });
   }
 
   return {
     el: stage,
-    keyEls: new Map([...keys].map(([k, r]) => [k, r.el])),
+    keyEls,
     render,
+    setNotice(spec, pct, opacity) {
+      notice.render(spec, pct);
+      area.style.opacity = String(opacity);
+    },
   };
 }

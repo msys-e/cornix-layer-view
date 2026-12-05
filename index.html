@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="black">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,24 +8,11 @@
 </head>
 <body>
 <div id="app">
-  <header id="topbar">
-    <p id="status">準備中</p>
-    <div id="controls">
-      <span id="pipNote"></span>
-      <button id="btnConnect" type="button">接続</button>
-      <button id="btnPip" type="button">最前面の小窓</button>
-      <button id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsPanel">⚙ 設定</button>
-    </div>
-  </header>
-  <div id="help" class="panel" hidden></div>
-  <div id="unlockBox" class="panel" hidden>
-    <b id="unlockMsg"></b>
-    <progress id="prog" max="100" value="0"></progress>
-    <span id="progText"></span>
-  </div>
-  <div id="settingsPanel" class="panel" hidden></div>
-  <div id="viewHome"></div>
-  <p id="mockHint" class="mockhint" hidden>模擬デバイスで動作中: キーをクリックしている間が押下状態になります。</p>
+  <header id="topbar"></header>
+  <main id="content">
+    <div id="tabPanels"></div>
+    <section id="settingsView" aria-label="設定" hidden></section>
+  </main>
 </div>
 <script type="module" src="/src/main.ts"></script>
 </body>
