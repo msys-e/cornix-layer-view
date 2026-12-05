@@ -179,9 +179,12 @@ describe('tracker', () => {
   });
 
   it('透過キーは下のレイヤーへ落ちる', () => {
-    expect(resolveKey(KM, 1, 1, 1)).toEqual({ code: code('LSFT(KC_1)'), layer: 1 });
-    expect(resolveKey(KM, 2, 3, 0)).toEqual({ code: code('KC_LCTRL'), layer: 0 });
-    expect(resolveKey(KM, 9, 1, 1).layer).toBe(4);
+    expect(resolveKey(KM, [1, 0], 1, 1)).toEqual({ code: code('LSFT(KC_1)'), layer: 1 });
+    expect(resolveKey(KM, [2, 0], 3, 0)).toEqual({ code: code('KC_LCTRL'), layer: 0 });
+    expect(resolveKey(KM, [4, 2, 0], 1, 1).layer).toBe(4);
+    // L3 だけが有効なとき、透過キーは L2 や L1 を飛ばして L0 に落ちる
+    expect(resolveKey(KM, [3, 0], 0, 1)).toEqual({ code: code('KC_Q'), layer: 0 });
+    expect(resolveKey(KM, [3, 2, 0], 0, 1)).toEqual({ code: code('KC_F6'), layer: 2 });
   });
 
   it('TG はトグル、DF は標準レイヤー変更', () => {
@@ -259,5 +262,19 @@ describe('decodeKeyParts', () => {
     const c = code('C_S(KC_UP)');
     const p = parts(c);
     expect(`${p.mods}+${p.key}`).toBe(decodeKey(c, opts()).main);
+  });
+});
+
+describe('有効なレイヤーの並び', () => {
+  it('Tab 長押しの L3 では L0 だけが下にあり、L2 経由の L4 では L2 と L0 が下にある', () => {
+    const viaTab = createTracker(KM);
+    viaTab.update([[1, 0]], 0);
+    expect(viaTab.update([[1, 0], [1, 1]], 10).active).toEqual([3, 0]);
+
+    const viaL2 = createTracker(KM);
+    viaL2.update([[7, 5]], 0);
+    viaL2.update([[7, 5]], 300);
+    expect(viaL2.update([[7, 5], [3, 5]], 310).active).toEqual([4, 2, 0]);
+    expect(viaL2.update([], 400).active).toEqual([0]);
   });
 });

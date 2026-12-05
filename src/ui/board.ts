@@ -154,7 +154,7 @@ export function createBoardView(board: BoardDef, onConnect: () => void): BoardVi
       const rec = keys.get(key)!;
       const extra = (p.thumb ? ' thumb' : '') + (held.has(key) ? ' on' : '') + (state.unlockKeys.has(key) ? ' unl' : '');
       if (!km) { fillKey(rec, { main: '', sub: '', cls: 'trns' }, extra); continue; }
-      const res = resolveKey(km, layer, p.r, p.c);
+      const res = resolveKey(km, state.active, p.r, p.c);
       const d = decodeKey(res.code, { ...base, shifted, kana: o.kanaLegends && state.ime === 'kana' });
       fillKey(rec, d, extra + (res.layer !== layer && res.code !== 0 ? ' fall' : ''));
     }
@@ -166,7 +166,7 @@ export function createBoardView(board: BoardDef, onConnect: () => void): BoardVi
         for (const t of [e.ccwMods, e.ccwKey, e.cwMods, e.cwKey, e.knobText]) setText(t, '');
         return;
       }
-      const res = resolveEncoder(state.enc, layer, i);
+      const res = resolveEncoder(state.enc, state.active, i);
       const a = decodeKeyParts(res.ccw, base);
       const b = decodeKeyParts(res.cw, base);
       setText(e.ccwMods, a.mods);
@@ -175,7 +175,7 @@ export function createBoardView(board: BoardDef, onConnect: () => void): BoardVi
       setText(e.cwKey, b.key || '-');
       e.ccw.classList.toggle('fall', res.fall);
       e.cw.classList.toggle('fall', res.fall);
-      const push = resolveKey(km, layer, p.matrix.r, p.matrix.c);
+      const push = resolveKey(km, state.active, p.matrix.r, p.matrix.c);
       setText(e.knobText, decodeKey(push.code, base).main);
       e.knob.classList.toggle('fall', push.layer !== layer && push.code !== 0);
     });

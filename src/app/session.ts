@@ -21,13 +21,14 @@ export interface ViewState {
   km: Keymap | null;
   enc: EncoderMap | null;
   layer: number;
+  active: number[];
   held: HeldKey[];
   ime: ImeState;
   unlockKeys: Set<string>;
 }
 
 export function createViewState(): ViewState {
-  return { km: null, enc: null, layer: 0, held: [], ime: null, unlockKeys: new Set() };
+  return { km: null, enc: null, layer: 0, active: [0], held: [], ime: null, unlockKeys: new Set() };
 }
 
 export interface SessionUi {
@@ -92,6 +93,7 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
   state.enc = enc;
   state.held = [];
   state.layer = 0;
+  state.active = [0];
   state.ime = null;
   ui.changed();
   await ensureUnlocked(link, alive, d);
@@ -109,6 +111,7 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
     state.ime = imeAfterRelease(state.held, s.held, now, state.ime, tapHoldMs);
     state.held = s.held;
     state.layer = s.layer;
+    state.active = s.active;
     ui.changed();
     if (performance.now() - lastCheck > UNLOCK_RECHECK_MS) {
       lastCheck = performance.now();

@@ -100,7 +100,7 @@ function scheduleRender(): void {
       ? [...state.unlockKeys]
         .map((k) => {
           const [r, c] = k.split(',').map(Number);
-          return decodeKey(resolveKey(state.km!, 0, r, c).code, { ...opts }).main;
+          return decodeKey(resolveKey(state.km!, [0], r, c).code, { ...opts }).main;
         })
         .filter(Boolean)
       : [];
