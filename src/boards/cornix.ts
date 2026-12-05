@@ -37,6 +37,6 @@ export const cornix: BoardDef = {
   keys: buildKeys(),
   encoders: [
     { x: 6.0, y: 0.7, matrix: { r: 2, c: 6 } },
-    { x: 7.5, y: 0.7, matrix: { r: 5, c: 6 } },
+    { x: 7.27, y: 0.7, matrix: { r: 5, c: 6 } },
   ],
 };

@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+  --bg: #000000; --fg: #ececec; --muted: #9a9ea6;
+  --key: #16171a; --key-bd: #6c7078; --key-dim: #3a3d43;
+  --layer: #1f2f52; --dual: #46361a; --mod: #24262b;
+  --on: #e0a800; --on-fg: #111111; --unlock: #6ea0ff; --err: #ff8a80; --panel: #141518;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+}
+#app { padding: 12px 16px; }
+h1 { font-size: 15px; margin: 0 0 6px; }
+#status { font-size: 13px; color: var(--muted); margin: 0 0 8px; min-height: 1.4em; }
+#status.err { color: var(--err); }
+#controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+button, select {
+  font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 6px;
+  border: 1px solid var(--key-bd); background: var(--key); color: var(--fg); cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+label { font-size: 13px; color: var(--muted); }
+#pipNote { font-size: 12px; color: var(--muted); }
+.panel { background: var(--panel); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.6; }
+.panel code { background: var(--mod); padding: 1px 5px; border-radius: 4px; }
+.panel pre { margin: 6px 0; background: var(--mod); padding: 8px 10px; border-radius: 6px; overflow-x: auto; }
+[hidden] { display: none !important; }
+#unlockBox progress { width: 220px; vertical-align: middle; margin-left: 8px; }
+
+#stage { --u: min(56px, calc(100vw / 15.4), calc(100vh / 7)); padding: calc(var(--u) * .2); background: var(--bg); }
+#layerBadge { font-size: calc(var(--u) * .36); font-weight: 700; margin: 0 0 calc(var(--u) * .1) calc(var(--u) * .1); }
+#board { position: relative; width: calc(var(--u) * 14.5); height: calc(var(--u) * 5.1); margin: 0 auto; }
+.k {
+  position: absolute; width: calc(var(--u) * .92); height: calc(var(--u) * .92);
+  border: 1px solid var(--key-bd); border-radius: calc(var(--u) * .14); background: var(--key);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  font-size: calc(var(--u) * .27); font-weight: 600; line-height: 1.05; overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+}
+.k small { font-size: calc(var(--u) * .14); font-weight: 400; color: var(--muted); margin-top: 1px; }
+.k.thumb { border-width: 2px; }
+.k.layer { background: var(--layer); }
+.k.dual { background: var(--dual); }
+.k.mod { background: var(--mod); }
+.k.sym { font-size: calc(var(--u) * .34); }
+.k.shifted { color: #ffb454; }
+.k.kana { color: #6fd3c7; }
+.k.sm { font-size: calc(var(--u) * .2); }
+.k.trns, .k.no { border-color: var(--key-dim); color: var(--key-dim); }
+.k.no { border-style: dotted; }
+.k.fall { opacity: .45; }
+.k.enc { border-style: dashed; }
+.k.on { background: var(--on); color: var(--on-fg); border-color: var(--on); box-shadow: 0 0 calc(var(--u) * .3) var(--on); }
+.k.on small { color: var(--on-fg); }
+.k.unl { outline: 3px solid var(--unlock); outline-offset: 1px; animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { outline-color: transparent; } to { outline-color: var(--unlock); } }
+.e {
+  position: absolute; width: calc(var(--u) * 1.15); height: calc(var(--u) * 1.05);
+  border: 1px dashed var(--key-dim); border-radius: calc(var(--u) * .14);
+  font-size: calc(var(--u) * .15); display: flex; flex-direction: column; justify-content: center;
+  align-items: center; line-height: 1.25; overflow: hidden;
+}
+.e.fall { opacity: .45; }
+.mockhint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+#settingsPanel .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+#settingsPanel .row > span { min-width: 15em; color: var(--muted); }
+#settingsPanel input[type="number"] {
+  width: 5.5em; font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid var(--key-bd); background: var(--key); color: var(--fg);
+}
+#settingsPanel .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#settingsError { color: var(--err); margin: 6px 0 0; min-height: 1.4em; }

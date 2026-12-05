@@ -4,9 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cornix Layer View</title>
+<link rel="stylesheet" href="/styles/main.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+  <h1>Cornix Layer View</h1>
+  <p id="status">準備中</p>
+  <div id="controls">
+    <button id="btnConnect" type="button">接続</button>
+    <button id="btnPip" type="button">最前面の小窓</button>
+    <button id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsPanel">⚙ 設定</button>
+    <span id="pipNote"></span>
+  </div>
+  <div id="help" class="panel" hidden></div>
+  <div id="unlockBox" class="panel" hidden>
+    <b id="unlockMsg"></b>
+    <progress id="prog" max="100" value="0"></progress>
+    <span id="progText"></span>
+  </div>
+  <div id="settingsPanel" class="panel" hidden></div>
+  <div id="viewHome"></div>
+  <p id="mockHint" class="mockhint" hidden>模擬デバイスで動作中: キーをクリックしている間が押下状態になります。</p>
+</div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
