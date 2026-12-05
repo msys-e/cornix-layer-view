@@ -432,3 +432,26 @@ span, button, p, h1, h2, label { white-space: nowrap; }
   --err: #b3261e;
   color-scheme: light;
 }
+
+/* The settings screen is laid out for a 495px-tall window with no scrollbar. A scrollbar would
+   narrow the columns and make the non-wrapping labels collide, so tighten the spacing first. */
+@media (max-height: 480px) {
+  #app { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  #settingsView { gap: 8px; }
+  .set-head, .back-btn { height: 28px; }
+  .back-btn { width: 28px; }
+  .set-grid, .set-col { gap: 8px; }
+  .card { gap: 9px; padding: 10px 14px; }
+  .card-file { gap: 8px; }
+  .theme-btn { gap: 4px; padding: 5px 4px; }
+  .swatch { height: 22px; }
+  .seg-btn { height: 24px; }
+  .num { height: 28px; }
+  .btn { height: 30px; }
+  .set-desc { line-height: 1.4; }
+}
+@media (max-height: 420px) {
+  .set-hint, .set-desc, .set-note { display: none; }
+  .card { gap: 7px; padding: 8px 14px; }
+}
+
