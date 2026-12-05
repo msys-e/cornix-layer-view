@@ -8,14 +8,15 @@
 </head>
 <body>
 <div id="app">
-  <h1>Cornix Layer View</h1>
-  <p id="status">準備中</p>
-  <div id="controls">
-    <button id="btnConnect" type="button">接続</button>
-    <button id="btnPip" type="button">最前面の小窓</button>
-    <button id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsPanel">⚙ 設定</button>
-    <span id="pipNote"></span>
-  </div>
+  <header id="topbar">
+    <p id="status">準備中</p>
+    <div id="controls">
+      <span id="pipNote"></span>
+      <button id="btnConnect" type="button">接続</button>
+      <button id="btnPip" type="button">最前面の小窓</button>
+      <button id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsPanel">⚙ 設定</button>
+    </div>
+  </header>
   <div id="help" class="panel" hidden></div>
   <div id="unlockBox" class="panel" hidden>
     <b id="unlockMsg"></b>

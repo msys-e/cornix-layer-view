@@ -11,10 +11,10 @@ body {
   font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
 }
 #app { padding: 12px 16px; }
-h1 { font-size: 15px; margin: 0 0 6px; }
-#status { font-size: 13px; color: var(--muted); margin: 0 0 8px; min-height: 1.4em; }
+#topbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#status { font-size: 13px; color: var(--muted); margin: 0; flex: 1 1 12em; min-width: 0; }
 #status.err { color: var(--err); }
-#controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+#controls { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: flex-end; }
 button, select {
   font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 6px;
   border: 1px solid var(--key-bd); background: var(--key); color: var(--fg); cursor: pointer;

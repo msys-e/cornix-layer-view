@@ -4,7 +4,7 @@ function buildKeys(): KeyPos[] {
   const LCOL_Y = [0.5, 0.5, 0.25, 0, 0.25, 0.5];
   const RCOL_X = [13.5, 12.5, 11.5, 10.5, 9.5, 8.5];
   const LEFT_THUMB: [number, number, number][] = [[3.5, 3.6, 0], [4.57, 3.7, 10], [5.65, 4.0, 20]];
-  const RIGHT_THUMB: [number, number, number][] = [[10.0, 3.6, 0], [8.86, 3.7, -10], [7.96, 4.1, -20]];
+  const RIGHT_THUMB: [number, number, number][] = [[10.0, 3.6, 0], [8.93, 3.7, -10], [7.85, 4.0, -20]];
   const out: KeyPos[] = [];
   for (let r = 0; r < 8; r++) {
     const right = r >= 4;
