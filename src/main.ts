@@ -13,7 +13,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { createBoardView, layerName } from './ui/board';
 import { createHeader } from './ui/header';
 import { createListView } from './ui/lists';
-import { boardOpacity, noticeFor, statusFor } from './ui/notice';
+import { boardOpacity, noticeFor, statusFor, statusHint } from './ui/notice';
 import { detectOs, resolveOs } from './ui/os-label';
 import { setupPip } from './ui/pip';
 import { createSettingsPanel } from './ui/settings-panel';
@@ -48,6 +48,7 @@ const state = createViewState();
 const hasHid = 'hid' in navigator;
 const ui = { phase: (!mockMode && !hasHid ? 'unsupported' : 'idle') as Phase, detail: '', pct: 0 };
 let pipDoc: Document | null = null;
+const lockedHint = mockMode ? '模擬デバイスのため切り替えられません' : !hasHid ? 'このブラウザでは接続できません' : null;
 
 function refreshTheme(): void {
   applyTheme(themeOverride ?? settings.theme, pipDoc ? [document, pipDoc] : [document]);
@@ -55,6 +56,7 @@ function refreshTheme(): void {
 refreshTheme();
 
 let connectAction: () => void = () => {};
+let disconnectAction: () => void = () => {};
 const view = createBoardView(board, () => connectAction());
 const tabViews: Record<TabId, TabView> = {
   layout: view,
@@ -74,7 +76,7 @@ function openSettings(open: boolean): void {
 
 const header = createHeader(byId('topbar'), {
   onTab: (id) => { openSettings(false); tabs.select(id); },
-  onConnect: () => connectAction(),
+  onStatus: () => (ui.phase === 'connected' ? disconnectAction() : connectAction()),
   onSettings: () => openSettings(Boolean(settingsRoot.hidden)),
 });
 const tabs = createTabHost(panelsRoot, tabViews, (id) => header.setActiveTab(id));
@@ -97,7 +99,7 @@ function scheduleRender(): void {
     header.setLayer(layerName(state.layer));
     header.setKana(state.ime === 'kana');
     const st = statusFor(ui.phase, ui.detail);
-    header.setStatus(st.text, st.tone);
+    header.setStatus(st.text, st.tone, lockedHint ?? statusHint(ui.phase));
     const unlockNames = state.km
       ? [...state.unlockKeys]
         .map((k) => {
@@ -160,7 +162,7 @@ async function runMock(): Promise<void> {
   const lists = scene === 'empty' ? 'empty' : scene === 'listfail' ? 'fail' : 'sample';
   const dev = new MockDevice({ unlockPolls: scene === 'unlock' ? 100 : 8, unlocked: !!scene && scene !== 'unlock', lists });
   const link = new Link(dev);
-  header.connect.setDisabled(true);
+  header.status.setDisabled(true);
   const hint = document.createElement('p');
   hint.className = 'mockhint';
   hint.textContent = '模擬デバイスで動作中: キーをクリックしている間が押下状態になります。';
@@ -185,12 +187,13 @@ if (forcedPhase) {
 if (mockMode) {
   if (scene !== 'first') void runMock();
 } else if (!hasHid) {
-  header.connect.setDisabled(true);
+  header.status.setDisabled(true);
 } else {
   let conn: Connection;
   const owner = new WindowOwner(storage, window, () => conn.abort(SUPERSEDED_MESSAGE));
   conn = new Connection(deps, owner);
   const start = (): void => { void conn.start(); };
+  disconnectAction = () => { void conn.stop(); };
   connectAction = async () => {
     try {
       const known = (await navigator.hid.getDevices()).some((d) => isTargetDevice(d, board));
@@ -204,7 +207,7 @@ if (mockMode) {
     if (isTargetDevice(e.device, board)) conn.abort('切断されました');
   });
   navigator.hid.addEventListener('connect', (e) => {
-    if (isTargetDevice(e.device, board) && !owner.superseded) start();
+    if (isTargetDevice(e.device, board) && !owner.superseded && !conn.stoppedByUser) start();
   });
   void navigator.hid.getDevices().then((ds) => {
     if (ds.some((d) => isTargetDevice(d, board))) start();

@@ -5,7 +5,6 @@ type Shape = readonly [tag: 'path' | 'rect' | 'circle', attrs: Readonly<Record<s
 const p = (d: string): Shape => ['path', { d }];
 
 export const ICONS = {
-  plug: [p('M9 7V3'), p('M15 7V3'), p('M6 7h12v5a6 6 0 0 1-12 0z'), p('M12 18v3')],
   pip: [
     ['rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 }],
     ['rect', { x: 12, y: 11, width: 7, height: 6, rx: 1 }],

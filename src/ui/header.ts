@@ -5,7 +5,7 @@ import { attachTooltip, type Tip } from './tooltip';
 
 export interface HeaderHandlers {
   onTab(id: TabId): void;
-  onConnect(): void;
+  onStatus(): void;
   onSettings(): void;
 }
 
@@ -16,20 +16,14 @@ export interface IconButton {
 }
 
 export interface Header {
-  readonly connect: IconButton;
+  readonly status: IconButton;
   readonly pip: IconButton;
   readonly settings: IconButton;
   setLayer(name: string): void;
   setKana(on: boolean): void;
-  setStatus(text: string, tone: StatusTone): void;
+  setStatus(text: string, tone: StatusTone, hint: string): void;
   setActiveTab(id: TabId): void;
   setSettingsOpen(open: boolean): void;
-}
-
-function band(cls: string): HTMLElement {
-  const el = document.createElement('div');
-  el.className = `band ${cls}`;
-  return el;
 }
 
 function iconButton(
@@ -50,23 +44,18 @@ function iconButton(
 }
 
 export function createHeader(root: HTMLElement, h: HeaderHandlers): Header {
-  const left = band('band-left');
+  const left = document.createElement('div');
+  left.className = 'hd-left';
   const layer = document.createElement('span');
-  layer.className = 'chip';
+  layer.className = 'layer-name';
   const kana = document.createElement('span');
   kana.className = 'kana-mark';
   kana.textContent = 'かな';
-  kana.hidden = true;
-  const status = document.createElement('span');
-  status.className = 'status';
-  const dot = document.createElement('span');
-  dot.className = 'dot';
-  dot.setAttribute('aria-hidden', 'true');
-  const statusText = document.createElement('span');
-  status.append(dot, statusText);
-  left.append(layer, kana, status);
+  kana.style.visibility = 'hidden';
+  left.append(layer, kana);
 
-  const mid = band('band-tabs');
+  const mid = document.createElement('div');
+  mid.className = 'hd-tabs';
   mid.setAttribute('role', 'tablist');
   const tabEls = new Map<TabId, HTMLButtonElement>();
   for (const t of TABS) {
@@ -82,21 +71,39 @@ export function createHeader(root: HTMLElement, h: HeaderHandlers): Header {
     mid.append(b);
   }
 
-  const right = band('band-icons');
-  const connect = iconButton('plug', '接続', 'キーボードに接続する', h.onConnect);
+  const right = document.createElement('div');
+  right.className = 'hd-right';
+  const statusEl = document.createElement('button');
+  statusEl.type = 'button';
+  statusEl.className = 'status-btn';
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  dot.setAttribute('aria-hidden', 'true');
+  const statusText = document.createElement('span');
+  statusEl.append(dot, statusText);
+  const statusTip = attachTooltip(statusEl, '');
+  statusEl.addEventListener('click', () => { if (statusEl.getAttribute('aria-disabled') !== 'true') h.onStatus(); });
+  const status: IconButton = {
+    el: statusEl, tip: statusTip,
+    setDisabled(d) { statusEl.setAttribute('aria-disabled', String(d)); },
+  };
+  const sep = document.createElement('span');
+  sep.className = 'hd-sep';
+  sep.setAttribute('aria-hidden', 'true');
   const pip = iconButton('pip', '最前面の小窓', '常に手前に出る小窓で表示する', () => {});
   const settings = iconButton('sliders', '設定', '設定を開く', h.onSettings);
-  right.append(connect.el, pip.el, settings.el);
+  right.append(statusEl, sep, pip.el, settings.el);
 
   root.append(left, mid, right);
 
   return {
-    connect, pip, settings,
+    status, pip, settings,
     setLayer(name) { if (layer.textContent !== name) layer.textContent = name; },
-    setKana(on) { kana.hidden = !on; },
-    setStatus(text, tone) {
+    setKana(on) { kana.style.visibility = on ? 'visible' : 'hidden'; },
+    setStatus(text, tone, hint) {
       statusText.textContent = text;
-      status.dataset.tone = tone;
+      statusEl.dataset.tone = tone;
+      statusTip.setText(hint);
     },
     setActiveTab(id) {
       for (const [k, b] of tabEls) {

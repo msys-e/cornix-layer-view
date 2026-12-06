@@ -130,24 +130,49 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
 
 export const SUPERSEDED_MESSAGE = '別の窓が接続したため、この窓は停止しました';
 
+export const DISCONNECT_MESSAGE = '切断しました';
+
 export class Connection {
   private currentLink: Link | null = null;
-  private running = false;
+  private loop: Promise<void> | null = null;
+  private userStopped = false;
 
   constructor(private readonly d: SessionDeps, private readonly owner: WindowOwner) {}
+
+  get stoppedByUser(): boolean {
+    return this.userStopped;
+  }
 
   abort(reason: string): void {
     this.currentLink?.abort(new Error(reason));
   }
 
+  // Awaiting the loop keeps a quick stop-then-start from being swallowed by the old loop's `running` guard.
+  async stop(): Promise<void> {
+    this.userStopped = true;
+    this.abort(DISCONNECT_MESSAGE);
+    await this.loop;
+  }
+
   async start(): Promise<void> {
-    if (this.running) return;
-    this.running = true;
+    if (this.loop) return;
+    this.userStopped = false;
     this.owner.claim();
+    this.loop = this.run().finally(() => { this.loop = null; });
+    await this.loop;
+  }
+
+  private async run(): Promise<void> {
     const { ui, board } = this.d;
+    const alive = (): boolean => !this.owner.superseded && !this.userStopped;
     for (;;) {
+      if (this.userStopped) {
+        Object.assign(this.d.state, createViewState());
+        ui.setPhase('idle');
+        ui.changed();
+        return;
+      }
       if (this.owner.superseded) {
-        this.running = false;
         ui.setPhase('stopped', SUPERSEDED_MESSAGE);
         return;
       }
@@ -163,18 +188,16 @@ export class Connection {
         const link = new Link(t);
         this.currentLink = link;
         try {
-          await runSession(link, () => !this.owner.superseded, this.d);
+          if (alive()) await runSession(link, alive, this.d);
         } finally {
           t.dispose();
           this.currentLink = null;
           try { await dev.close(); } catch { /* already closed */ }
         }
       } catch (e) {
-        if (!this.owner.superseded) {
-          ui.setPhase('reconnecting', `通信失敗: ${(e as Error).message}`);
-        }
+        if (alive()) ui.setPhase('reconnecting', `通信失敗: ${(e as Error).message}`);
       }
-      if (!this.owner.superseded) await sleep(RECONNECT_MS);
+      if (alive()) await sleep(RECONNECT_MS);
     }
   }
 }

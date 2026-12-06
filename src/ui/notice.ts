@@ -81,6 +81,10 @@ export function statusFor(phase: Phase, detail?: string): { text: string; tone: 
   }
 }
 
+export function statusHint(phase: Phase): string {
+  return phase === 'connected' ? '押すと切断します' : '押すと接続します';
+}
+
 export interface NoticeView {
   readonly el: HTMLElement;
   render(spec: NoticeSpec | null, pct: number): void;
