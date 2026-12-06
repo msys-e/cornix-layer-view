@@ -2,7 +2,7 @@
 
 Cornix キーボードの「今のレイヤー」と「押しているキー」を、ブラウザの画面に表示するページです。インストールは不要で、ページを開いてキーボードを選ぶだけで使えます。
 
-**https://cornix-layer-view.msys-e.workers.dev/**
+**https://layer.msys-e.dev/**
 
 ![配置図。押しているキーが光る](docs/images/layout.png)
 
@@ -53,7 +53,7 @@ Cornix の外装の色に合わせた6種類です。
 
 ## 使い方
 
-1. Chrome か Edge で [ページ](https://cornix-layer-view.msys-e.workers.dev/) を開きます。
+1. Chrome か Edge で [ページ](https://layer.msys-e.dev/) を開きます。
 2. 「接続する」を押して、一覧から Cornix を選びます。一度許可すると、次回からは自動で接続します。
 3. 解錠を求められたら、光っているキー（A と S）を同時に押し続けます。数秒で終わります。
 
@@ -70,7 +70,7 @@ Cornix の外装の色に合わせた6種類です。
 Chrome の `--app` を使うと、アドレス欄のない小さな窓で開けます。`?app=1` を付けると、設定した大きさで窓が開きます。
 
 ```
-chrome --app="https://cornix-layer-view.msys-e.workers.dev/?app=1"
+chrome --app="https://layer.msys-e.dev/?app=1"
 ```
 
 このコマンドをショートカットやキーに割り当てておくと、キーボードから1回で開けます。

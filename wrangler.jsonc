@@ -2,6 +2,9 @@
   "name": "cornix-layer-view",
   "compatibility_date": "2026-12-06",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "layer.msys-e.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist"
   }
