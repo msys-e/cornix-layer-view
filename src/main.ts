@@ -10,7 +10,7 @@ import { decodeKey } from './keymap/keycodes';
 import { resolveKey } from './keymap/tracker';
 import { MockDevice } from './mock';
 import { loadSettings, saveSettings, type Settings } from './settings';
-import { createBoardView, layerName } from './ui/board';
+import { createBoardView } from './ui/board';
 import { createHeader } from './ui/header';
 import { createListView } from './ui/lists';
 import { boardOpacity, noticeFor, statusFor, statusHint } from './ui/notice';
@@ -96,7 +96,7 @@ function scheduleRender(): void {
       tapHoldMs: settings.tapHoldMs,
     };
     tabs.render({ state, opts });
-    header.setLayer(layerName(state.layer));
+    header.setLayer(`Layer ${state.layer}`);
     header.setKana(state.ime === 'kana');
     const st = statusFor(ui.phase, ui.detail);
     header.setStatus(st.text, st.tone, lockedHint ?? statusHint(ui.phase));
