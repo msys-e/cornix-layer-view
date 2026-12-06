@@ -85,6 +85,10 @@ span, button, p, h1, h2, label { white-space: nowrap; }
   border-radius: 0; font-size: 13px; font-weight: 600; line-height: 1; background: transparent; color: var(--muted);
 }
 .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+/* The tab is a square box that overlaps the header line, so the focus ring is drawn on a rounded inset box to match the icon buttons. */
+.tab { position: relative; }
+.tab:focus-visible { outline: none; }
+.tab:focus-visible::after { content: ""; position: absolute; inset: 4px 2px 6px; border-radius: 8px; outline: 2px solid var(--accent); }
 .icon-btn {
   width: 32px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 0; border-radius: 8px; background: transparent; color: var(--muted);
