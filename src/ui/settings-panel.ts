@@ -60,9 +60,9 @@ function button(text: string, cls: string): HTMLButtonElement {
   return b;
 }
 
-function card(title: string): HTMLElement {
+function card(label: string): HTMLElement {
   const s = el('section', 'card');
-  s.append(el('h2', 'card-title', title));
+  s.setAttribute('aria-label', label);
   return s;
 }
 

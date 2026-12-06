@@ -182,7 +182,6 @@ span, button, p, h1, h2, label { white-space: nowrap; }
   background: var(--card); color: var(--card-fg); border: 1px solid var(--bd);
 }
 .card-file { gap: 12px; }
-.card-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--card-muted); }
 .set-block { display: flex; flex-direction: column; gap: 6px; }
 .set-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .set-row > .set-name, .set-row > .set-label { margin-right: auto; }
