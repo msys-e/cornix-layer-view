@@ -71,13 +71,13 @@ export type StatusTone = 'ok' | 'quiet' | 'warn';
 
 export function statusFor(phase: Phase, detail?: string): { text: string; tone: StatusTone } {
   switch (phase) {
-    case 'connected': return { text: '接続中', tone: 'ok' };
-    case 'unlock': return { text: '解錠待ち', tone: 'warn' };
-    case 'reconnecting': return { text: '再接続中', tone: 'warn' };
-    case 'loading': return { text: detail ? `読み込み中 ${detail}` : '読み込み中', tone: 'warn' };
-    case 'stopped': case 'error': return { text: '停止中', tone: 'quiet' };
-    case 'unsupported': return { text: '未対応', tone: 'quiet' };
-    default: return { text: '未接続', tone: 'quiet' };
+    case 'connected': return { text: 'Connected', tone: 'ok' };
+    case 'unlock': return { text: 'Unlocking', tone: 'warn' };
+    case 'reconnecting': return { text: 'Reconnecting', tone: 'warn' };
+    case 'loading': return { text: detail ? `Loading ${detail}` : 'Loading', tone: 'warn' };
+    case 'stopped': case 'error': return { text: 'Paused', tone: 'quiet' };
+    case 'unsupported': return { text: 'Unsupported', tone: 'quiet' };
+    default: return { text: 'Disconnected', tone: 'quiet' };
   }
 }
 

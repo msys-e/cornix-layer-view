@@ -104,19 +104,19 @@ describe('状態と知らせのカード', () => {
     expect(boardOpacity('reconnecting')).toBe(0.3);
   });
   it('上の行の状態表示', () => {
-    expect(statusFor('connected', undefined)).toEqual({ text: '接続中', tone: 'ok' });
-    expect(statusFor('idle').text).toBe('未接続');
+    expect(statusFor('connected', undefined)).toEqual({ text: 'Connected', tone: 'ok' });
+    expect(statusFor('idle').text).toBe('Disconnected');
     expect(statusFor('stopped').tone).toBe('quiet');
-    expect(statusFor('unsupported').text).toBe('未対応');
-    expect(statusFor('unlock')).toEqual({ text: '解錠待ち', tone: 'warn' });
-    expect(statusFor('reconnecting').text).toBe('再接続中');
-    expect(statusFor('loading', '40%').text).toBe('読み込み中 40%');
+    expect(statusFor('unsupported').text).toBe('Unsupported');
+    expect(statusFor('unlock')).toEqual({ text: 'Unlocking', tone: 'warn' });
+    expect(statusFor('reconnecting').text).toBe('Reconnecting');
+    expect(statusFor('loading', '40%').text).toBe('Loading 40%');
   });
 });
 
 describe('タブと配色と字形', () => {
   it('タブは4つで、配置が先頭', () => {
-    expect(TABS.map((t) => t.label)).toEqual(['配置', 'タップダンス', 'コンボ', 'マクロ']);
+    expect(TABS.map((t) => t.label)).toEqual(['Layout', 'Tap Dance', 'Combos', 'Macros']);
     expect(isTabId('combo')).toBe(true);
     expect(isTabId('nope')).toBe(false);
     expect(isTabId(null)).toBe(false);

@@ -4,10 +4,10 @@ import type { RenderOptions } from './board';
 export type TabId = 'layout' | 'tapdance' | 'combo' | 'macro';
 
 export const TABS: readonly { id: TabId; label: string }[] = [
-  { id: 'layout', label: '配置' },
-  { id: 'tapdance', label: 'タップダンス' },
-  { id: 'combo', label: 'コンボ' },
-  { id: 'macro', label: 'マクロ' },
+  { id: 'layout', label: 'Layout' },
+  { id: 'tapdance', label: 'Tap Dance' },
+  { id: 'combo', label: 'Combos' },
+  { id: 'macro', label: 'Macros' },
 ];
 
 export function isTabId(v: string | null): v is TabId {
