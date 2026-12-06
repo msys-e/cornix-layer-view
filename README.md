@@ -110,6 +110,7 @@ npm run dev        # 開発サーバー
 npm test           # テスト
 npm run typecheck  # 型検査
 npm run build      # dist/ に出力
+npm run shots      # README の画像（docs/images/）を撮り直す。Chrome が必要
 ```
 
 実機がなくても、`?mock=1` を付けると模擬デバイスで動きます。キーをクリックしている間が、押している状態になります。
@@ -136,6 +137,7 @@ src/ui/               上の行、タブ、配置図、一覧、知らせのカ�
 src/settings.ts       設定の既定値・保存・ファイルの読み書き
 public/_headers       配信時のヘッダー（Cloudflare 用）
 test/                 テスト
+scripts/shots.mjs     README の画像を撮るスクリプト
 ```
 
 ほかの機種に対応するときは、`src/boards/` に機種の定義（識別番号、行列、キーとノブの座標）を足します。
