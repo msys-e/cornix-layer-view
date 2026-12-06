@@ -11,9 +11,9 @@
     "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {
-    "@types/w3c-web-hid": "^1.0.7",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "@types/w3c-web-hid": "1.0.7",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }
