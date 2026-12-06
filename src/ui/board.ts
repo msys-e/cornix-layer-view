@@ -1,5 +1,6 @@
 import type { BoardDef } from '../boards/types';
-import { decodeKey, decodeKeyParts, type KeyView } from '../keymap/keycodes';
+import { decodeKey, decodeKeyParts, type DecodeOptions, type KeyView } from '../keymap/keycodes';
+import { tapDanceKeyView, type Location } from '../keymap/locate';
 import type { OsKind, SymbolLayout } from '../keymap/keycodes';
 import { isShiftHeld, resolveEncoder, resolveKey } from '../keymap/tracker';
 import type { ViewState } from '../app/session';
@@ -20,6 +21,7 @@ interface Rec { el: HTMLElement; sig: string }
 
 export interface BoardView extends TabView {
   readonly keyEls: ReadonlyMap<string, HTMLElement>;
+  renderLocate(ctx: TabRenderContext, loc: Location): void;
   setNotice(spec: NoticeSpec | null, pct: number, opacity: number): void;
 }
 
@@ -87,12 +89,12 @@ function createEncoderCard(): EncoderEls {
 
 export function createBoardView(board: BoardDef, onConnect: () => void): BoardView {
   const stage = document.createElement('div');
-  stage.id = 'stage';
+  stage.className = 'stage';
   const pipChip = span('pip-chip');
   const wrap = document.createElement('div');
-  wrap.id = 'boardWrap';
+  wrap.className = 'board-wrap';
   const area = document.createElement('div');
-  area.id = 'board';
+  area.className = 'board';
   const notice = createNoticeView(onConnect);
   wrap.append(area, notice.el);
   stage.append(pipChip, wrap);
@@ -142,26 +144,29 @@ export function createBoardView(board: BoardDef, onConnect: () => void): BoardVi
     }
   }
 
-  function render({ state, opts: o }: TabRenderContext): void {
+  function draw(state: ViewState, o: RenderOptions, marks: ReadonlySet<string> | null): void {
     const km = state.km;
     const layer = state.layer;
     setText(pipChip, layerName(layer));
     const held = new Set(state.held.map((h) => h.r + ',' + h.c));
     const shifted = isShiftHeld(state.held, performance.now(), o.tapHoldMs);
     const base = { os: o.os, swapCtrlCmd: o.swapCtrlCmd, symbolLayout: o.symbolLayout };
+    const decodeWithLists = (code: number, opts: DecodeOptions): KeyView =>
+      tapDanceKeyView(code, state.lists.tapDance, opts) ?? decodeKey(code, opts);
     for (const p of board.keys) {
       const key = p.r + ',' + p.c;
       const rec = keys.get(key)!;
-      const extra = (p.thumb ? ' thumb' : '') + (held.has(key) ? ' on' : '') + (state.unlockKeys.has(key) ? ' unl' : '');
+      const extra = (p.thumb ? ' thumb' : '') + (held.has(key) || marks?.has(key) ? ' on' : '') + (state.unlockKeys.has(key) ? ' unl' : '');
       if (!km) { fillKey(rec, { main: '', sub: '', cls: 'trns' }, extra); continue; }
       const res = resolveKey(km, state.active, p.r, p.c);
-      const d = decodeKey(res.code, { ...base, shifted, kana: o.kanaLegends && state.ime === 'kana' });
-      fillKey(rec, d, extra + (res.layer !== layer && res.code !== 0 ? ' fall' : ''));
+      const d = decodeWithLists(res.code, { ...base, shifted, kana: o.kanaLegends && state.ime === 'kana' });
+      const dim = marks ? !marks.has(key) : res.layer !== layer && res.code !== 0;
+      fillKey(rec, d, extra + (dim ? ' fall' : ''));
     }
     board.encoders.forEach((p, i) => {
       const e = encs[i];
       const key = p.matrix.r + ',' + p.matrix.c;
-      e.knob.classList.toggle('on', held.has(key));
+      e.knob.classList.toggle('on', held.has(key) || !!marks?.has(key));
       if (!state.enc || !km) {
         for (const t of [e.ccwMods, e.ccwKey, e.cwMods, e.cwKey, e.knobText]) setText(t, '');
         return;
@@ -173,18 +178,22 @@ export function createBoardView(board: BoardDef, onConnect: () => void): BoardVi
       setText(e.ccwKey, a.key || '-');
       setText(e.cwMods, b.mods);
       setText(e.cwKey, b.key || '-');
-      e.ccw.classList.toggle('fall', res.fall);
-      e.cw.classList.toggle('fall', res.fall);
+      e.ccw.classList.toggle('fall', !!marks || res.fall);
+      e.cw.classList.toggle('fall', !!marks || res.fall);
       const push = resolveKey(km, state.active, p.matrix.r, p.matrix.c);
-      setText(e.knobText, decodeKey(push.code, base).main);
-      e.knob.classList.toggle('fall', push.layer !== layer && push.code !== 0);
+      setText(e.knobText, decodeWithLists(push.code, base).main);
+      e.knob.classList.toggle('fall', marks ? !marks.has(key) : push.layer !== layer && push.code !== 0);
     });
   }
 
   return {
     el: stage,
     keyEls,
-    render,
+    render: (ctx) => draw(ctx.state, ctx.opts, null),
+    renderLocate({ state, opts }, loc) {
+      const active = loc.layer === 0 ? [0] : [loc.layer, 0];
+      draw({ ...state, layer: loc.layer, active, held: [], unlockKeys: new Set() }, opts, new Set(loc.keys));
+    },
     setNotice(spec, pct, opacity) {
       notice.render(spec, pct);
       area.style.opacity = String(opacity);

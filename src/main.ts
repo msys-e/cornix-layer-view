@@ -58,9 +58,9 @@ let connectAction: () => void = () => {};
 const view = createBoardView(board, () => connectAction());
 const tabViews: Record<TabId, TabView> = {
   layout: view,
-  tapdance: createListView('tapdance'),
-  combo: createListView('combo'),
-  macro: createListView('macro'),
+  tapdance: createListView('tapdance', board),
+  combo: createListView('combo', board),
+  macro: createListView('macro', board),
 };
 
 const settingsRoot = byId('settingsView');

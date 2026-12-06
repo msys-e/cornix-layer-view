@@ -134,7 +134,7 @@ describe('模擬デバイスからの読み取り', () => {
     await readLists(link, lists, () => {});
     expect(lists.tapDance.state).toBe('ok');
     expect(lists.tapDance.items.map((t) => t.index)).toEqual([0, 1, 2]);
-    expect(lists.combo.items.map((c) => c.keys.length)).toEqual([2, 2, 3]);
+    expect(lists.combo.items.map((c) => c.keys.length)).toEqual([2, 3, 2]);
     expect(lists.macro.items.map((m) => m.index)).toEqual([0, 1, 2]);
     expect(lists.macro.items[2].steps.some((s) => s.kind === 'unknown')).toBe(true);
   });

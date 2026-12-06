@@ -22,6 +22,7 @@ export interface TabRenderContext {
 export interface TabView {
   readonly el: HTMLElement;
   render(ctx: TabRenderContext): void;
+  close?(): void;
 }
 
 // The layout view always renders because it can live in the picture-in-picture window while another tab is shown.
@@ -55,6 +56,7 @@ export function createTabHost(
   return {
     active: () => current,
     select(id) {
+      if (id !== current) views[current].close?.();
       current = id;
       show();
       if (last) views[id].render(last);

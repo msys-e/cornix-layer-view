@@ -54,6 +54,7 @@ def(0x32, 'NONUS_HASH', ']', '}'); def(0x33, 'SCOLON', ';', '+'); def(0x34, 'QUO
 def(0x35, 'GRAVE', '半全'); def(0x36, 'COMMA', ',', '<'); def(0x37, 'DOT', '.', '>'); def(0x38, 'SLASH', '/', '?');
 def(0x39, 'CAPSLOCK', 'Caps');
 for (let i = 1; i <= 12; i++) def(0x39 + i, 'F' + i, 'F' + i);
+for (let i = 13; i <= 24; i++) def(0x68 + i - 13, 'F' + i, 'F' + i);
 def(0x46, 'PSCREEN', 'PrtSc'); def(0x47, 'SCROLLLOCK', 'ScrLk'); def(0x48, 'PAUSE', 'Pause'); def(0x49, 'INSERT', 'Ins');
 def(0x4A, 'HOME', 'Home'); def(0x4B, 'PGUP', 'PgUp'); def(0x4C, 'DELETE', 'Del'); def(0x4D, 'END', 'End');
 def(0x4E, 'PGDOWN', 'PgDn'); def(0x4F, 'RIGHT', '→'); def(0x50, 'LEFT', '←'); def(0x51, 'DOWN', '↓'); def(0x52, 'UP', '↑');
@@ -86,6 +87,9 @@ const TABLES: Record<SymbolLayout, Map<number, Entry>> = { jis: JIS_TABLE, us: U
 const KANA = new Map<number, string>([
   [0x38, '・'], [0x2D, 'ー'], [0x36, '、'], [0x37, '。'], [0x30, '「'], [0x31, '」'], [0x32, '」'],
 ]);
+
+export const TAP_DANCE_BASE = 0x5700;
+export const MACRO_BASE = 0x7700;
 
 const hex = (c: number): string => '0x' + c.toString(16).toUpperCase().padStart(4, '0');
 
@@ -163,6 +167,8 @@ export function decodeKey(code: number, o: DecodeOptions): KeyView {
   if (act) {
     return { main: (act.type === 'MO' ? '' : act.type + ' ') + 'L' + act.n, sub: LAYER_SUB[act.type], cls: 'layer' };
   }
+  if (code >= TAP_DANCE_BASE && code < TAP_DANCE_BASE + 0x100) return { main: 'TD' + (code - TAP_DANCE_BASE), sub: '', cls: 'layer' };
+  if (code >= MACRO_BASE && code < MACRO_BASE + 0x100) return { main: 'M' + (code - MACRO_BASE), sub: '', cls: 'layer' };
   if (code >= 0x7E00 && code < 0x7E20) {
     const n = code - 0x7E00;
     return { main: n < 3 ? 'BT' + n : 'U' + n, sub: '', cls: 'layer' };
@@ -198,6 +204,8 @@ export function nameToCode(s: string | number): number {
   };
   let m: RegExpExecArray | null;
   if ((m = /^USER(\d+)$/.exec(str))) return 0x7E00 + Number(m[1]);
+  if ((m = /^TD\((\d+)\)$/.exec(str))) return TAP_DANCE_BASE + Number(m[1]);
+  if ((m = /^MACRO\((\d+)\)$/.exec(str))) return MACRO_BASE + Number(m[1]);
   if ((m = /^MO\((\d+)\)$/.exec(str))) return 0x5220 + Number(m[1]);
   if ((m = /^LT(\d+)\(KC_(\w+)\)$/.exec(str))) return 0x4000 | (Number(m[1]) << 8) | kc(m[2]);
   if ((m = /^([LR])CTL_T\(KC_(\w+)\)$/.exec(str))) return 0x2000 | ((m[1] === 'R' ? 0x11 : 0x01) << 8) | kc(m[2]);
