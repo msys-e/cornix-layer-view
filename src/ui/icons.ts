@@ -15,7 +15,6 @@ export const ICONS = {
     p('M4 12h2'), p('M10 12h10'), ['circle', { cx: 8, cy: 12, r: 2 }],
     p('M4 18h10'), p('M18 18h2'), ['circle', { cx: 16, cy: 18, r: 2 }],
   ],
-  back: [p('M15 6l-6 6 6 6')],
   turnLeft: [p('M3 12a9 9 0 1 0 3-6.7'), p('M3 4v5h5')],
   turnRight: [p('M21 12a9 9 0 1 1-3-6.7'), p('M21 4v5h-5')],
 } as const satisfies Record<string, readonly Shape[]>;

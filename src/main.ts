@@ -122,7 +122,6 @@ const panel = createSettingsPanel(settingsRoot, {
     refreshTheme();
     scheduleRender();
   },
-  onBack: () => openSettings(false),
 });
 if (params.get('settings') === '1') openSettings(true);
 const tabParam = params.get('tab');

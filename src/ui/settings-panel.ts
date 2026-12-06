@@ -39,7 +39,6 @@ export interface SettingsPanelDeps {
   detectedOs: OsKind;
   get: () => Settings;
   set: (next: Settings) => void;
-  onBack: () => void;
 }
 
 export interface SettingsPanel {
@@ -123,14 +122,6 @@ function numberInput(id: string | null, label: string | null, min: number, max: 
 }
 
 export function createSettingsPanel(root: HTMLElement, d: SettingsPanelDeps): SettingsPanel {
-  const back = el('button', 'back-btn');
-  back.type = 'button';
-  back.setAttribute('aria-label', '配置に戻る');
-  back.append(svgIcon(ICONS.back, 18));
-  back.addEventListener('click', d.onBack);
-  const head = el('div', 'set-head');
-  head.append(back, el('h1', 'set-title', '設定'), el('span', 'set-note', '変更はすぐに反映され、このブラウザに保存されます'));
-
   const apply = (patch: SettingsPatch): void => {
     message.textContent = '';
     d.set(patchSettings(d.get(), patch));
@@ -208,7 +199,7 @@ export function createSettingsPanel(root: HTMLElement, d: SettingsPanelDeps): Se
   col.append(behavior, files);
   const grid = el('div', 'set-grid');
   grid.append(display, col);
-  root.append(head, grid);
+  root.append(grid);
 
   const sync = (): void => {
     const s = d.get();
