@@ -26,8 +26,8 @@ function show(target: HTMLElement, text: string): void {
   const r = target.getBoundingClientRect();
   const w = el.offsetWidth;
   const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - w - 8);
-  el.style.left = `${left}px`;
-  el.style.top = `${r.bottom + 8}px`;
+  el.style.setProperty('--x', `${left}px`);
+  el.style.setProperty('--y', `${r.bottom + 8}px`);
   bubble = el;
 }
 

@@ -1,0 +1,39 @@
+#topbar {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 12px;
+  height: var(--topbar-h); border-bottom: 1px solid var(--key-bd);
+}
+.hd-left { display: flex; align-items: center; gap: 10px; justify-self: start; padding-bottom: 4px; }
+.hd-tabs { display: flex; gap: 2px; margin-bottom: -1px; }
+.hd-right { display: flex; align-items: center; gap: 2px; justify-self: end; padding-bottom: 4px; }
+.hd-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--key-bd); }
+.layer-name { font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: .02em; color: var(--fg); }
+.kana-mark {
+  display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 22px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 700; line-height: 1; border: 1px solid var(--fg); color: var(--fg);
+  visibility: hidden;
+}
+.kana-mark.on { visibility: visible; }
+.status-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: var(--hd-ctl-h); padding: 0 10px; border-radius: var(--radius-md);
+  font-size: 12px; font-weight: 600; line-height: 1; border: 1px solid var(--fg); background: transparent; color: var(--fg);
+}
+.status-btn[data-tone="ok"] { border-color: transparent; color: var(--muted); }
+.status-btn[aria-disabled="true"] { cursor: default; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--seg-fg); }
+.status-btn[data-tone="ok"] .dot { background: var(--ok); }
+.status-btn[data-tone="warn"] .dot { background: var(--warn); }
+.tab {
+  position: relative; display: inline-flex; align-items: center; height: var(--topbar-h); padding: 0 12px 2px;
+  border-bottom: 2px solid transparent; border-radius: 0; font-size: 13px; font-weight: 600; line-height: 1; color: var(--muted);
+}
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+/* The tab is a square box that overlaps the header line, so the focus ring is drawn on a rounded inset box to match the icon buttons. */
+.tab:focus-visible { outline: none; }
+.tab:focus-visible::after { content: ""; position: absolute; inset: 1.5px 2px 4.5px; border-radius: var(--radius-md); }
+.icon-btn {
+  width: 32px; height: var(--hd-ctl-h); padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-md); color: var(--muted);
+}
+.icon-btn:hover { color: var(--fg); }
+.icon-btn[aria-pressed="true"] { color: var(--fg); background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.icon-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }

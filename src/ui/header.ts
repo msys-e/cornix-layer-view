@@ -51,7 +51,6 @@ export function createHeader(root: HTMLElement, h: HeaderHandlers): Header {
   const kana = document.createElement('span');
   kana.className = 'kana-mark';
   kana.textContent = 'かな';
-  kana.style.visibility = 'hidden';
   left.append(layer, kana);
 
   const mid = document.createElement('div');
@@ -99,7 +98,7 @@ export function createHeader(root: HTMLElement, h: HeaderHandlers): Header {
   return {
     status, pip, settings,
     setLayer(name) { if (layer.textContent !== name) layer.textContent = name; },
-    setKana(on) { kana.style.visibility = on ? 'visible' : 'hidden'; },
+    setKana(on) { kana.classList.toggle('on', on); },
     setStatus(text, tone, hint) {
       statusText.textContent = text;
       statusEl.dataset.tone = tone;

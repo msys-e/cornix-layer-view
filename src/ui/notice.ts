@@ -127,10 +127,10 @@ export function createNoticeView(onButton: () => void): NoticeView {
         bar.hidden = !spec.progress;
         btn.hidden = !spec.button;
         btn.textContent = spec.button ?? '';
-        el.style.top = `calc(var(--u) * ${spec.top})`;
+        el.style.setProperty('--top', String(spec.top));
       }
       if (spec.progress) {
-        fill.style.width = `${pct}%`;
+        fill.style.setProperty('--pct', String(pct));
         bar.setAttribute('aria-label', `進み具合 ${pct}%`);
       }
     },

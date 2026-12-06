@@ -1,0 +1,61 @@
+:root {
+  --key-unit: 56px;
+  --u: var(--key-unit);
+
+  --pad-x: 16px;
+  --pad-y: 12px;
+  --gap-app: 10px;
+  --gap-list: 8px;
+  --gap-set: 12px;
+
+  --topbar-h: 36px;
+  --hd-ctl-h: 28px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  --board-cols: 14.5;
+  --board-rows: 5.2;
+  --board-rows-fit: 5.3;
+  --board-top: 6px;
+  --board-room: 12px;
+
+  --warn: #f0b429;
+  --shadow-tooltip: 0 4px 14px rgba(0, 0, 0, .3);
+  --shadow-notice: 0 10px 32px rgba(0, 0, 0, .35);
+}
+* { box-sizing: border-box; }
+/* Author rules that set display (flex, grid) would otherwise beat the UA's [hidden]. */
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  font-variant-emoji: text;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+span, button, p, h1, h2, label { white-space: nowrap; }
+.tab, .icon-btn, .seg-btn { border: 0; background: transparent; }
+:focus-visible, .tab:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+#app { height: 100vh; display: flex; flex-direction: column; gap: var(--gap-app); padding: var(--pad-y) var(--pad-x); }
+#content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#tabPanels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tab-panel, #settingsView, .list-body {
+  overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--key-bd) transparent;
+}
+.tab-panel { flex: 1; min-height: 0; }
+/* Rotated thumb keys poke a few pixels past the board's box, which is enough to summon scrollbars. */
+#panel-layout { overflow: hidden; }
+/* The scrollbar sits in the window's right padding, so it appears without squeezing the cards. */
+#settingsView, .list-body { margin-right: calc(-1 * var(--pad-x)); padding-right: var(--pad-x); }
+#settingsView { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-set); }
+
+.tooltip {
+  position: fixed; left: var(--x); top: var(--y); z-index: 10; pointer-events: none; padding: 5px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: var(--seg-on); color: var(--seg-on-fg); border: 1px solid var(--key-bd);
+  box-shadow: var(--shadow-tooltip);
+}

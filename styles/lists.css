@@ -1,0 +1,32 @@
+/* The list panels scroll inside .list-body so the header row stays put; the panel itself must not clip the scrollbar gutter. */
+#panel-tapdance, #panel-combo, #panel-macro { overflow: visible; }
+.list-view { height: 100%; display: flex; flex-direction: column; gap: var(--gap-list); min-height: 0; }
+.list-head, .list-row { display: grid; gap: var(--gap-list); align-items: center; }
+.list-head { flex: none; padding: 0 12px; font-size: 12px; color: var(--muted); }
+.list-row-td { grid-template-columns: 56px repeat(4, minmax(0, 1fr)); }
+.list-row-combo { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr); }
+.list-row-macro { grid-template-columns: 56px minmax(0, 1fr); }
+.list-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-list); }
+.list-row {
+  flex: none; min-height: 46px; padding: 8px 12px; border-radius: var(--radius-lg); font-size: 14px; font-weight: 600;
+  background: var(--key); color: var(--key-fg); border: 1px solid var(--key-bd);
+}
+.row-id { display: flex; flex-direction: column; gap: 2px; line-height: 1.1; color: var(--sub); }
+.row-unplaced { font-size: 10px; font-weight: 500; line-height: 1; }
+.list-row.unplaced { border-style: dashed; }
+.list-row.placed { cursor: pointer; }
+.list-row.placed:hover, .list-row.placed:focus-visible { border-color: var(--accent); background: var(--mod); }
+.list-view .stage { flex: 1; min-height: 0; height: auto; cursor: pointer; }
+.list-view .stage:focus-visible { outline-offset: -2px; }
+.mockhint, .locate-cap { position: absolute; left: 0; bottom: 2px; margin: 0; font-size: 12px; color: var(--muted); }
+.cell { min-width: 0; display: inline-flex; align-items: baseline; gap: 6px; overflow: hidden; }
+.cell-main, .cell-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cell-sub { font-size: 11px; font-weight: 500; color: var(--sub); }
+.cell-none { color: var(--sub); font-weight: 500; }
+.combo-keys { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+.combo-plus { flex: none; color: var(--sub); }
+.macro-steps { min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.step { padding: 3px 8px; border-radius: var(--radius-sm); font-size: 13px; background: var(--mod); color: var(--key-fg); }
+.step-wait { background: var(--layer); color: var(--layer-fg); }
+.step-unknown { background: var(--dual); color: var(--dual-fg); }
+.list-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--muted); }
