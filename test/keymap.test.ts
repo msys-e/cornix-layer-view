@@ -237,6 +237,13 @@ describe('imeAfterRelease', () => {
     expect(imeAfterRelease([held(mtKana, 0)], [], 250, null, 400)).toBe('kana');
   });
 
+  it('レイヤータップの英数: 短押しで eisu、長押しや他キー同時では変わらない', () => {
+    const ltEisu = 0x4391;
+    expect(imeAfterRelease([held(ltEisu, 0)], [], 100, 'kana', 250)).toBe('eisu');
+    expect(imeAfterRelease([held(ltEisu, 0)], [], 250, 'kana', 250)).toBe('kana');
+    expect(imeAfterRelease([held(ltEisu, 0, true)], [], 100, 'kana', 250)).toBe('kana');
+  });
+
   it('押下継続中や無関係キーでは変わらない', () => {
     const k = held(kana, 0);
     expect(imeAfterRelease([k], [k], 100, null, 250)).toBe(null);

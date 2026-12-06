@@ -52,6 +52,7 @@ export function resolveEncoder(
 }
 
 const isModTap = (code: number): boolean => code >= 0x2000 && code < 0x4000;
+const isLayerTap = (code: number): boolean => code >= 0x4000 && code < 0x5000;
 
 export function isShiftHeld(held: readonly HeldKey[], now: number, tapHoldMs: number): boolean {
   return held.some((h) => h.code === 0xE1 || h.code === 0xE5
@@ -64,9 +65,9 @@ export function imeAfterRelease(
   const still = new Set(cur.map((h) => h.r + ',' + h.c));
   for (const h of prev) {
     if (still.has(h.r + ',' + h.c)) continue;
-    const mt = isModTap(h.code);
-    if (h.code >= 0x100 && !mt) continue;
-    if (mt && (h.other || now - h.t >= tapHoldMs)) continue;
+    const tapHold = isModTap(h.code) || isLayerTap(h.code);
+    if (h.code >= 0x100 && !tapHold) continue;
+    if (tapHold && (h.other || now - h.t >= tapHoldMs)) continue;
     const kc = h.code & 0xFF;
     if (kc === 0x90 || kc === 0x88 || kc === 0x8A) ime = 'kana';
     if (kc === 0x91 || kc === 0x8B) ime = 'eisu';
