@@ -17,7 +17,29 @@ const MOCK_LAYERS: string[][] = [
 ];
 const MOCK_ENCODERS: string[][][] = [[["LCTL(KC_PGUP)", "LCTL(KC_PGDOWN)"], ["C_S(KC_UP)", "C_S(KC_DOWN)"]], [["KC_WH_L", "KC_WH_R"], ["KC_WH_U", "KC_WH_D"]], [["KC_VOLD", "KC_VOLU"], ["KC_WH_U", "KC_WH_D"]], [["KC_VOLD", "KC_VOLU"], ["KC_WH_U", "KC_WH_D"]], [["KC_VOLD", "KC_VOLU"], ["KC_WH_U", "KC_WH_D"]], [["KC_TRNS", "KC_TRNS"], ["KC_TRNS", "KC_TRNS"]], [["KC_TRNS", "KC_TRNS"], ["KC_TRNS", "KC_TRNS"]], [["KC_TRNS", "KC_TRNS"], ["KC_TRNS", "KC_TRNS"]], [["KC_TRNS", "KC_TRNS"], ["KC_TRNS", "KC_TRNS"]], [["KC_TRNS", "KC_TRNS"], ["KC_TRNS", "KC_TRNS"]]];
 
+const SAMPLE_TAP_DANCES: string[][] = [
+  ['KC_A', 'KC_LCTRL', 'KC_ESCAPE', 'MO(2)'],
+  ['KC_SCOLON', 'KC_LSHIFT', 'LSFT(KC_SCOLON)', '-1'],
+  ['KC_TAB', 'LCTL(KC_TAB)', 'LSFT(KC_TAB)', 'KC_LALT'],
+];
+const SAMPLE_COMBOS: { keys: string[]; out: string }[] = [
+  { keys: ['KC_J', 'KC_K'], out: 'KC_ESCAPE' },
+  { keys: ['KC_D', 'KC_F'], out: 'KC_LBRACKET' },
+  { keys: ['KC_S', 'KC_D', 'KC_F'], out: 'LCTL(KC_C)' },
+];
+
+const macroDelay = (ms: number): number[] => [1, 4, (ms % 255) + 1, Math.floor(ms / 255) + 1];
+const macroText = (t: string): number[] => Array.from(t, (c) => c.charCodeAt(0));
+const SAMPLE_MACROS: number[][] = [
+  [...macroText('Thanks!'), 1, 1, 0x28],
+  [1, 2, 0xE0, 1, 1, 0x06, 1, 3, 0xE0, ...macroDelay(300), 1, 2, 0xE0, 1, 1, 0x19, 1, 3, 0xE0],
+  [1, 5, 0x04, 0x02, 1, 9, 5],
+];
+
+export type MockLists = 'sample' | 'empty' | 'fail';
+
 export interface MockOptions {
+  lists?: MockLists;
   unlocked?: boolean;
   unlockPolls?: number;
   delay?: number;
@@ -30,6 +52,8 @@ export class MockDevice implements Transport {
   readonly pressed = new Set<string>();
   readonly layers: number[][][];
   readonly encoders: number[][][];
+  readonly listMode: MockLists;
+  private readonly macroBuf: Uint8Array;
   unlocked: boolean;
   inProgress = false;
   private readonly unlockPolls: number;
@@ -40,6 +64,12 @@ export class MockDevice implements Transport {
   constructor(opts?: MockOptions) {
     this.board = opts?.board ?? cornix;
     this.unlocked = !!opts?.unlocked;
+    this.listMode = opts?.lists ?? 'sample';
+    this.macroBuf = new Uint8Array(1024);
+    if (this.listMode === 'sample') {
+      const bytes = SAMPLE_MACROS.flatMap((m) => [...m, 0]);
+      this.macroBuf.set(bytes);
+    }
     this.unlockPolls = opts?.unlockPolls || 3;
     this.delay = opts?.delay ?? 20;
     this.layers = MOCK_LAYERS.map((l) => l.map((row) => row.split(' ').map(nameToCode)));
@@ -73,6 +103,9 @@ export class MockDevice implements Transport {
           out[2 + r] |= 1 << col;
         }
       }
+    } else if (c === 0x0C || c === 0x0D || c === 0x0E || (c === 0xFE && buf[1] === 0x0D)) {
+      if (this.listMode === 'fail') return;
+      this.answerList(buf, out);
     } else if (c === 0xFE && buf[1] === 0x00) {
       out[0] = 6;
     } else if (c === 0xFE && buf[1] === 0x03) {
@@ -98,6 +131,38 @@ export class MockDevice implements Transport {
       throw new Error('mock: unexpected command ' + c);
     }
     setTimeout(() => { if (this.onReport) this.onReport(out); }, this.delay);
+  }
+
+  private answerList(buf: Uint8Array, out: Uint8Array): void {
+    const sample = this.listMode === 'sample';
+    const put = (o: number, name: string): void => {
+      const v = name === '-1' ? 0 : nameToCode(name);
+      out[o] = v & 0xFF;
+      out[o + 1] = v >> 8;
+    };
+    if (buf[0] === 0x0C) {
+      out[0] = 0x0C;
+      out[1] = 32;
+    } else if (buf[0] === 0x0D) {
+      out[0] = 0x0D;
+      out[1] = this.macroBuf.length >> 8;
+      out[2] = this.macroBuf.length & 0xFF;
+    } else if (buf[0] === 0x0E) {
+      const off = (buf[1] << 8) | buf[2];
+      out.set(buf.subarray(0, 4));
+      out.set(this.macroBuf.subarray(off, off + buf[3]), 4);
+    } else if (buf[2] === 0x00) {
+      out[0] = 32;
+      out[1] = 32;
+    } else if (buf[2] === 0x01) {
+      const td = sample ? SAMPLE_TAP_DANCES[buf[3]] : undefined;
+      td?.forEach((n, i) => put(1 + i * 2, n));
+      out[9] = 0xFA;
+    } else {
+      const cb = sample ? SAMPLE_COMBOS[buf[3]] : undefined;
+      cb?.keys.forEach((n, i) => put(1 + i * 2, n));
+      if (cb) put(9, cb.out);
+    }
   }
 
   dispose(): void {

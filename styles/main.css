@@ -25,7 +25,35 @@ span, button, p, h1, h2, label { white-space: nowrap; }
   flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
   margin-right: -16px; padding-right: 16px; scrollbar-width: thin; scrollbar-color: var(--key-bd) transparent;
 }
-.placeholder { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--muted); }
+
+/* The list panels scroll inside .list-body so the header row stays put; the panel itself must not clip the scrollbar gutter. */
+#panel-tapdance, #panel-combo, #panel-macro { overflow: visible; }
+.list-view { height: 100%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.list-head, .list-row { display: grid; gap: 8px; align-items: center; }
+.list-head { flex: none; padding: 0 12px; font-size: 12px; color: var(--muted); }
+.list-row-td { grid-template-columns: 56px repeat(4, minmax(0, 1fr)); }
+.list-row-combo { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr); }
+.list-row-macro { grid-template-columns: 56px minmax(0, 1fr); }
+.list-body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-x: hidden; overflow-y: auto;
+  margin-right: -16px; padding-right: 16px; scrollbar-width: thin; scrollbar-color: var(--key-bd) transparent;
+}
+.list-row {
+  flex: none; min-height: 42px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  background: var(--key); color: var(--key-fg); border: 1px solid var(--key-bd);
+}
+.row-id { color: var(--sub); }
+.cell { min-width: 0; display: inline-flex; align-items: baseline; gap: 6px; overflow: hidden; }
+.cell-main, .cell-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cell-sub { font-size: 11px; font-weight: 500; color: var(--sub); }
+.cell-none { color: var(--sub); font-weight: 500; }
+.combo-keys { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+.combo-plus { flex: none; color: var(--sub); }
+.macro-steps { min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.step { padding: 3px 8px; border-radius: 6px; font-size: 13px; background: var(--mod); color: var(--key-fg); }
+.step-wait { background: var(--layer); color: var(--layer-fg); }
+.step-unknown { background: var(--dual); color: var(--dual-fg); }
+.list-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--muted); }
 
 .band {
   display: flex; align-items: center; height: 32px; padding: 3px; border-radius: 9px; background: var(--seg);

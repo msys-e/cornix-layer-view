@@ -1,8 +1,9 @@
 import type { BoardDef } from '../boards/types';
 import {
-  pollUnlock, readEncoders, readKeymap, readPressed, readUnlock, startUnlock, hello,
+  pollUnlock, readEncoders, readKeymap, readPressed, readUnlock, startUnlock, hello, readLists,
 } from '../hid/protocol';
 import { Link } from '../hid/link';
+import { createLists, type Lists } from '../hid/lists';
 import { HidTransport, isTargetDevice, type Transport } from '../hid/transport';
 import type { EncoderMap, Keymap } from '../keymap/keycodes';
 import {
@@ -25,10 +26,11 @@ export interface ViewState {
   held: HeldKey[];
   ime: ImeState;
   unlockKeys: Set<string>;
+  lists: Lists;
 }
 
 export function createViewState(): ViewState {
-  return { km: null, enc: null, layer: 0, active: [0], held: [], ime: null, unlockKeys: new Set() };
+  return { km: null, enc: null, layer: 0, active: [0], held: [], ime: null, unlockKeys: new Set(), lists: createLists() };
 }
 
 export interface SessionUi {
@@ -95,9 +97,12 @@ export async function runSession(link: Link, alive: () => boolean, d: SessionDep
   state.layer = 0;
   state.active = [0];
   state.ime = null;
+  const lists = createLists('loading');
+  state.lists = lists;
   ui.changed();
   await ensureUnlocked(link, alive, d);
   ui.setPhase('connected');
+  void readLists(link, lists, () => { if (alive() && state.lists === lists) ui.changed(); });
   let lastCheck = performance.now();
   while (alive()) {
     const started = performance.now();

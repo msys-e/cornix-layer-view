@@ -12,11 +12,12 @@ import { MockDevice } from './mock';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createBoardView, layerName } from './ui/board';
 import { createHeader } from './ui/header';
+import { createListView } from './ui/lists';
 import { boardOpacity, noticeFor, statusFor } from './ui/notice';
 import { detectOs, resolveOs } from './ui/os-label';
 import { setupPip } from './ui/pip';
 import { createSettingsPanel } from './ui/settings-panel';
-import { createPlaceholderView, createTabHost, isTabId, type TabId, type TabView } from './ui/tabs';
+import { createTabHost, isTabId, type TabId, type TabView } from './ui/tabs';
 import { applyTheme, themeFromParam } from './ui/theme';
 import { setupWindowSize } from './ui/window-size';
 
@@ -30,6 +31,7 @@ const board = defaultBoard;
 const themeOverride = themeFromParam(params.get('theme'));
 const SCENE_PHASES: Readonly<Record<string, Phase | null>> = {
   first: 'idle', unlock: null, reconnect: 'reconnecting', superseded: 'stopped', unsupported: 'unsupported',
+  empty: null, listfail: null,
 };
 const sceneParam = params.get('scene');
 const scene = mockMode && sceneParam !== null && sceneParam in SCENE_PHASES ? sceneParam : null;
@@ -56,9 +58,9 @@ let connectAction: () => void = () => {};
 const view = createBoardView(board, () => connectAction());
 const tabViews: Record<TabId, TabView> = {
   layout: view,
-  tapdance: createPlaceholderView(),
-  combo: createPlaceholderView(),
-  macro: createPlaceholderView(),
+  tapdance: createListView('tapdance'),
+  combo: createListView('combo'),
+  macro: createListView('macro'),
 };
 
 const settingsRoot = byId('settingsView');
@@ -156,7 +158,8 @@ const deps: SessionDeps = {
 };
 
 async function runMock(): Promise<void> {
-  const dev = new MockDevice({ unlockPolls: scene === 'unlock' ? 100 : 8, unlocked: !!scene && scene !== 'unlock' });
+  const lists = scene === 'empty' ? 'empty' : scene === 'listfail' ? 'fail' : 'sample';
+  const dev = new MockDevice({ unlockPolls: scene === 'unlock' ? 100 : 8, unlocked: !!scene && scene !== 'unlock', lists });
   const link = new Link(dev);
   header.connect.setDisabled(true);
   const hint = document.createElement('p');

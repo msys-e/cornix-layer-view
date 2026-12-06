@@ -24,16 +24,8 @@ export interface TabView {
   render(ctx: TabRenderContext): void;
 }
 
-export function createPlaceholderView(): TabView {
-  const el = document.createElement('div');
-  el.className = 'placeholder';
-  el.textContent = '準備中';
-  return { el, render() {} };
-}
-
 // The layout view always renders because it can live in the picture-in-picture window while another tab is shown.
-// Each tab owns one panel; only the active one is visible. Tabs that are not implemented yet get a
-// placeholder, so a later implementation only has to replace its entry in `views`.
+// Each tab owns one panel; only the active one is visible.
 export interface TabHost {
   select(id: TabId): void;
   readonly active: () => TabId;

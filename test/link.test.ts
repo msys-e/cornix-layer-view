@@ -25,21 +25,30 @@ class Manual implements Transport {
 
 describe('許可リスト', () => {
   it('許可された命令は通り、それ以外は例外', () => {
-    for (const ok of [[1], [0x11], [0x12, 0, 0, 1], [0x12, 0, 0, 28], [2, 3], [0xFE, 0], [0xFE, 3, 0, 0], [0xFE, 5], [0xFE, 6], [0xFE, 7]]) {
+    for (const ok of [[1], [0x11], [0x12, 0, 0, 1], [0x12, 0, 0, 28], [2, 3], [0xFE, 0], [0xFE, 3, 0, 0], [0xFE, 5], [0xFE, 6], [0xFE, 7],
+      [0x0C], [0x0D], [0x0E, 0, 0, 1], [0x0E, 3, 0, 28], [0xFE, 0x0D, 0], [0xFE, 0x0D, 1, 5], [0xFE, 0x0D, 3, 31]]) {
       expect(() => assertAllowed(mk(...ok))).not.toThrow();
     }
-    const ng = [[5], [0x0B], [0x0D], [0x0F], [0xFE, 4], [0xFE, 8], [0x02, 0x04], [0x12, 0, 0, 29], [0x12, 0, 0, 0], [0x13], [0x06], [0xFE, 1], [0xFE, 2], [0xFF], [0x00]];
+    const ng = [[5], [0x0B], [0x0F], [0x10], [0x0E, 0, 0, 0], [0x0E, 0, 0, 29], [0xFE, 0x0D, 2, 0], [0xFE, 0x0D, 4, 0], [0xFE, 0x0D, 5, 0], [0xFE, 0x0D, 0xFF, 0], [0xFE, 4], [0xFE, 8], [0x02, 0x04], [0x12, 0, 0, 29], [0x12, 0, 0, 0], [0x13], [0x06], [0xFE, 1], [0xFE, 2], [0xFF], [0x00]];
     for (const c of ng) expect(() => assertAllowed(mk(...c))).toThrow(/許可されていない|命令/);
     expect(() => assertAllowed(new Uint8Array(31))).toThrow();
   });
 
-  it('許可外の命令は 0x00 〜 0xFF の全先頭バイトで例外(許可は 0x01/0x02/0x11/0x12/0xFE のみ)', () => {
+  it('許可外の命令は 0x00 〜 0xFF の全先頭バイトで例外(許可は 0x01/0x02/0x0C/0x0D/0x0E/0x11/0x12/0xFE のみ)', () => {
     for (let c = 0; c < 256; c++) {
-      if ([0x01, 0x02, 0x11, 0x12, 0xFE].includes(c)) continue;
+      if ([0x01, 0x02, 0x0C, 0x0D, 0x0E, 0x11, 0x12, 0xFE].includes(c)) continue;
       expect(() => assertAllowed(mk(c, 3, 0, 1))).toThrow();
     }
     for (let s = 0; s < 256; s++) {
       if ([0, 3, 5, 6, 7].includes(s)) continue;
+      if (s === 0x0D) { // sub-command byte follows; covered by the explicit cases above
+        for (let t = 0; t < 256; t++) {
+          const readOnly = t === 0 || t === 1 || t === 3;
+          const run = () => assertAllowed(mk(0xFE, s, t));
+          if (readOnly) expect(run).not.toThrow(); else expect(run).toThrow();
+        }
+        continue;
+      }
       expect(() => assertAllowed(mk(0xFE, s))).toThrow();
     }
   });
