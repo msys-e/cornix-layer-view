@@ -36,7 +36,7 @@ describe('settings panel logic', () => {
   it('patch は範囲内に丸め、他の項目を保つ', () => {
     const s = patchSettings(defaultSettings(), { tapHoldMs: 99999, windowSize: { w: 1000 } });
     expect(s.tapHoldMs).toBe(1000);
-    expect(s.windowSize).toEqual({ w: 1000, h: 495 });
+    expect(s.windowSize).toEqual({ w: 1000, h: 400 });
     expect(s.symbolLayout).toBe('jis');
   });
   it('数値が空(NaN)なら元の値に戻る', () => {

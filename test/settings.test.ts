@@ -14,7 +14,7 @@ describe('settings', () => {
   it('既定値', () => {
     expect(parseSettings(undefined)).toEqual({
       version: 1, theme: 'black', symbolLayout: 'jis', osLabels: 'auto', swapCtrlCmdOnMac: false,
-      kanaLegends: true, tapHoldMs: 250, windowSize: { w: 872, h: 495 },
+      kanaLegends: true, tapHoldMs: 250, windowSize: { w: 872, h: 400 },
     });
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings([])).toEqual(DEFAULT_SETTINGS);
@@ -43,7 +43,7 @@ describe('settings', () => {
     expect(parseSettings({ tapHoldMs: NaN }).tapHoldMs).toBe(250);
     expect(parseSettings({ tapHoldMs: Infinity }).tapHoldMs).toBe(250);
     expect(parseSettings({ windowSize: { w: 10, h: 99999 } }).windowSize).toEqual({ w: 200, h: 4000 });
-    expect(parseSettings({ windowSize: { w: 640 } }).windowSize).toEqual({ w: 640, h: 495 });
+    expect(parseSettings({ windowSize: { w: 640 } }).windowSize).toEqual({ w: 640, h: 400 });
   });
 
   it('有効な値は保たれる', () => {

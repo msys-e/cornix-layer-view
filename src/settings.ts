@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   swapCtrlCmdOnMac: false,
   kanaLegends: true,
   tapHoldMs: DEFAULT_TAP_HOLD_MS,
-  windowSize: Object.freeze({ w: 872, h: 495 }),
+  windowSize: Object.freeze({ w: 872, h: 400 }),
 });
 
 export interface ReadableStorage {
